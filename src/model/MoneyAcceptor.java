@@ -1,6 +1,7 @@
 package model;
 
 public interface MoneyAcceptor {
-    int getAmount();
-    void setAmount(int amount);
+    boolean acceptPayment(int price);
+
+    String getInfo();
 }
