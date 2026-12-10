@@ -11,6 +11,8 @@ public class AppRunner {
 
     private final Scanner scanner = new Scanner(System.in);
 
+    private MoneyAcceptor moneyAcceptor;
+
     private static boolean isExit = false;
 
     private AppRunner() {
@@ -22,6 +24,8 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
+
+        moneyAcceptor = new CoinAcceptor(scanner);
     }
 
     public static void run() {
@@ -36,17 +40,36 @@ public class AppRunner {
         print("В автомате доступны:");
         showProducts(products);
 
-        print("Выберите товар:");
-        showActions(products);
+        print(moneyAcceptor.getInfo());
 
+        print("Выберите действие:");
+        print("1 - Купить товар");
+        print("2 - Заменить денежный приёмник");
         print("h - Выйти");
 
         String action = scanner.nextLine();
 
-        if (action.equalsIgnoreCase("h")) {
-            isExit = true;
-            return;
+        switch (action.toLowerCase()) {
+            case "1":
+                chooseProduct();
+                break;
+            case "2":
+                changeMoneyAcceptor();
+                break;
+            case "h":
+                isExit = true;
+                break;
+            default:
+                print("Неверная команда!");
         }
+    }
+
+    private void chooseProduct() {
+        showActions(products);
+
+        print("Введите букву товара:");
+
+        String action = scanner.nextLine();
 
         Product selectedProduct = null;
 
@@ -61,7 +84,7 @@ public class AppRunner {
             }
 
         } catch (IllegalArgumentException e) {
-            print("Недопустимая буква. Попробуйте еще раз.");
+            print("Недопустимая буква!");
             return;
         }
 
@@ -70,44 +93,38 @@ public class AppRunner {
             return;
         }
 
-        choosePayment(selectedProduct);
+        if (moneyAcceptor.acceptPayment(selectedProduct.getPrice())) {
+            print("Вы купили " + selectedProduct.getName());
+        } else {
+            print("Покупка отменена.");
+        }
     }
 
-    private void choosePayment(Product product) {
-        print("Выберите способ оплаты:");
-        print("1 - Монеты");
-        print("2 - Банковская карта");
-        print("3 - Наличные");
+    private void changeMoneyAcceptor() {
+        print("Выберите новый денежный приёмник:");
+        print("1 - Монетоприёмник");
+        print("2 - Карточный приёмник");
+        print("3 - Приёмник наличных");
 
         String choice = scanner.nextLine();
-
-        MoneyAcceptor moneyAcceptor;
 
         switch (choice) {
             case "1":
                 moneyAcceptor = new CoinAcceptor(scanner);
                 break;
-
             case "2":
                 moneyAcceptor = new CardAcceptor(scanner);
                 break;
-
             case "3":
                 moneyAcceptor = new CashAcceptor(scanner);
                 break;
-
             default:
-                print("Неверный способ оплаты!");
+                print("Неверный выбор!");
                 return;
         }
 
+        print("Денежный приёмник успешно заменён!");
         print(moneyAcceptor.getInfo());
-
-        if (moneyAcceptor.acceptPayment(product.getPrice())) {
-            print("Вы купили " + product.getName());
-        } else {
-            print("Покупка отменена.");
-        }
     }
 
     private void showActions(UniversalArray<Product> products) {

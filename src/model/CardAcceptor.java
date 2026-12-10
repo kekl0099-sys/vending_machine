@@ -22,11 +22,11 @@ public class CardAcceptor implements MoneyAcceptor {
             return false;
         }
 
-        System.out.print("Введите PIN-код: ");
-        String pin = scanner.nextLine();
+        System.out.print("Введите одноразовый пароль: ");
+        String password = scanner.nextLine();
 
-        if (!pin.matches("\\d{4}")) {
-            System.out.println("Неверный PIN-код!");
+        if (!password.matches("\\d{6}")) {
+            System.out.println("Неверный одноразовый пароль!");
             return false;
         }
 

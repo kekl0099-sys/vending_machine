@@ -25,7 +25,6 @@ public class CoinAcceptor implements MoneyAcceptor {
 
             System.out.println("Оплата прошла успешно.");
             System.out.println("Сдача: " + (amount - price));
-
             return true;
 
         } catch (NumberFormatException e) {

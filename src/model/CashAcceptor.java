@@ -16,15 +16,15 @@ public class CashAcceptor implements MoneyAcceptor {
         System.out.print("Внесите наличные: ");
 
         try {
-            int cash = Integer.parseInt(scanner.nextLine());
+            int amount = Integer.parseInt(scanner.nextLine());
 
-            if (cash < price) {
+            if (amount < price) {
                 System.out.println("Недостаточно денег!");
                 return false;
             }
 
             System.out.println("Оплата прошла успешно.");
-            System.out.println("Ваша сдача: " + (cash - price));
+            System.out.println("Ваша сдача: " + (amount - price));
 
             return true;
 
