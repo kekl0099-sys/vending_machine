@@ -1,29 +1,41 @@
-
 package model;
+
+import java.util.Scanner;
 
 public class CoinAcceptor implements MoneyAcceptor {
 
-    private int amount;
+    private final Scanner scanner;
 
-    public CoinAcceptor(int amount) {
-        this.amount = amount;
+    public CoinAcceptor(Scanner scanner) {
+        this.scanner = scanner;
     }
 
     @Override
     public boolean acceptPayment(int price) {
-        if (amount < price) {
-            System.out.println("Недостаточно монет!");
+        System.out.println("Стоимость товара: " + price);
+        System.out.print("Внесите сумму монетами: ");
+
+        try {
+            int amount = Integer.parseInt(scanner.nextLine());
+
+            if (amount < price) {
+                System.out.println("Недостаточно монет!");
+                return false;
+            }
+
+            System.out.println("Оплата прошла успешно.");
+            System.out.println("Сдача: " + (amount - price));
+
+            return true;
+
+        } catch (NumberFormatException e) {
+            System.out.println("Некорректная сумма!");
             return false;
         }
-
-        amount -= price;
-
-        System.out.println("Оплата монетами прошла успешно.");
-        return true;
     }
 
     @Override
     public String getInfo() {
-        return "Доступно монет: " + amount;
+        return "Способ оплаты: монеты";
     }
 }

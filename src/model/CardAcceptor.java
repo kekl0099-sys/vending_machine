@@ -41,4 +41,3 @@ public class CardAcceptor implements MoneyAcceptor {
         return "Способ оплаты: банковская карта";
     }
 }
-

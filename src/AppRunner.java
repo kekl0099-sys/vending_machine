@@ -1,4 +1,3 @@
-
 import enums.ActionLetter;
 import model.*;
 import util.UniversalArray;
@@ -12,12 +11,9 @@ public class AppRunner {
 
     private final Scanner scanner = new Scanner(System.in);
 
-    private final MoneyAcceptor moneyAcceptor;
-
-    private boolean isExit = false;
+    private static boolean isExit = false;
 
     private AppRunner() {
-
         products.addAll(new Product[]{
                 new Water(ActionLetter.B, 20),
                 new CocaCola(ActionLetter.C, 50),
@@ -26,84 +22,98 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-
-        // Выбор денежноприёмника
-        moneyAcceptor = new CardAcceptor(scanner);
-
-        // Для использования монетоприёмника:
-        // moneyAcceptor = new CoinAcceptor(100);
     }
 
     public static void run() {
         AppRunner app = new AppRunner();
 
-        while (!app.isExit) {
+        while (!isExit) {
             app.startSimulation();
         }
     }
 
     private void startSimulation() {
-
-        print("В торговом автомате доступны:");
-
+        print("В автомате доступны:");
         showProducts(products);
 
-        print(moneyAcceptor.getInfo());
-
-        chooseAction(products);
-    }
-
-    private void chooseAction(UniversalArray<Product> products) {
-
+        print("Выберите товар:");
         showActions(products);
 
-        print(" H - Выйти");
+        print("h - Выйти");
 
-        System.out.print("Выберите товар: ");
-
-        String action = scanner.nextLine().trim();
+        String action = scanner.nextLine();
 
         if (action.equalsIgnoreCase("h")) {
             isExit = true;
-            print("Работа автомата завершена.");
             return;
         }
 
         Product selectedProduct = null;
 
-        for (int i = 0; i < products.size(); i++) {
+        try {
+            ActionLetter letter = ActionLetter.valueOf(action.toUpperCase());
 
-            if (products.get(i).getActionLetter()
-                    .getValue().equalsIgnoreCase(action)) {
-
-                selectedProduct = products.get(i);
-                break;
+            for (int i = 0; i < products.size(); i++) {
+                if (products.get(i).getActionLetter().equals(letter)) {
+                    selectedProduct = products.get(i);
+                    break;
+                }
             }
-        }
 
-        if (selectedProduct == null) {
+        } catch (IllegalArgumentException e) {
             print("Недопустимая буква. Попробуйте еще раз.");
             return;
         }
 
-        boolean paymentSuccessful =
-                moneyAcceptor.acceptPayment(selectedProduct.getPrice());
+        if (selectedProduct == null) {
+            print("Такого товара нет!");
+            return;
+        }
 
-        if (paymentSuccessful) {
-            print("Вы купили " + selectedProduct.getName());
+        choosePayment(selectedProduct);
+    }
+
+    private void choosePayment(Product product) {
+        print("Выберите способ оплаты:");
+        print("1 - Монеты");
+        print("2 - Банковская карта");
+        print("3 - Наличные");
+
+        String choice = scanner.nextLine();
+
+        MoneyAcceptor moneyAcceptor;
+
+        switch (choice) {
+            case "1":
+                moneyAcceptor = new CoinAcceptor(scanner);
+                break;
+
+            case "2":
+                moneyAcceptor = new CardAcceptor(scanner);
+                break;
+
+            case "3":
+                moneyAcceptor = new CashAcceptor(scanner);
+                break;
+
+            default:
+                print("Неверный способ оплаты!");
+                return;
+        }
+
+        print(moneyAcceptor.getInfo());
+
+        if (moneyAcceptor.acceptPayment(product.getPrice())) {
+            print("Вы купили " + product.getName());
         } else {
-            print("Покупка не состоялась.");
+            print("Покупка отменена.");
         }
     }
 
     private void showActions(UniversalArray<Product> products) {
-
-        print("Выберите товар:");
-
         for (int i = 0; i < products.size(); i++) {
-
             print(String.format(
-                    " %s - %s",
+                    "%s - %s",
                     products.get(i).getActionLetter().getValue(),
                     products.get(i).getName()
             ));
@@ -111,7 +121,6 @@ public class AppRunner {
     }
 
     private void showProducts(UniversalArray<Product> products) {
-
         for (int i = 0; i < products.size(); i++) {
             print(products.get(i).toString());
         }
