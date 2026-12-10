@@ -9,7 +9,9 @@ public class AppRunner {
 
     private final UniversalArray<Product> products = new UniversalArrayImpl<>();
 
-    private final CoinAcceptor coinAcceptor;
+    private final Scanner scanner = new Scanner(System.in);
+
+    private MoneyAcceptor moneyAcceptor;
 
     private static boolean isExit = false;
 
@@ -22,11 +24,13 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-        coinAcceptor = new CoinAcceptor(100);
+
+        moneyAcceptor = new CoinAcceptor(scanner);
     }
 
     public static void run() {
         AppRunner app = new AppRunner();
+
         while (!isExit) {
             app.startSimulation();
         }
@@ -36,62 +40,101 @@ public class AppRunner {
         print("В автомате доступны:");
         showProducts(products);
 
-        print("Монет на сумму: " + coinAcceptor.getAmount());
+        print(moneyAcceptor.getInfo());
 
-        UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
-        allowProducts.addAll(getAllowedProducts().toArray());
-        chooseAction(allowProducts);
+        print("Выберите действие:");
+        print("1 - Купить товар");
+        print("2 - Заменить денежный приёмник");
+        print("h - Выйти");
 
-    }
+        String action = scanner.nextLine();
 
-    private UniversalArray<Product> getAllowedProducts() {
-        UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
-        for (int i = 0; i < products.size(); i++) {
-            if (coinAcceptor.getAmount() >= products.get(i).getPrice()) {
-                allowProducts.add(products.get(i));
-            }
+        switch (action.toLowerCase()) {
+            case "1":
+                chooseProduct();
+                break;
+            case "2":
+                changeMoneyAcceptor();
+                break;
+            case "h":
+                isExit = true;
+                break;
+            default:
+                print("Неверная команда!");
         }
-        return allowProducts;
     }
 
-    private void chooseAction(UniversalArray<Product> products) {
-        print(" a - Пополнить баланс");
+    private void chooseProduct() {
         showActions(products);
-        print(" h - Выйти");
-        String action = fromConsole().substring(0, 1);
-        if ("a".equalsIgnoreCase(action)) {
-            coinAcceptor.setAmount(coinAcceptor.getAmount() + 10);
-            print("Вы пополнили баланс на 10");
-            return;
-        }
+
+        print("Введите букву товара:");
+
+        String action = scanner.nextLine();
+
+        Product selectedProduct = null;
+
         try {
+            ActionLetter letter = ActionLetter.valueOf(action.toUpperCase());
+
             for (int i = 0; i < products.size(); i++) {
-                if (products.get(i).getActionLetter().equals(ActionLetter.valueOf(action.toUpperCase()))) {
-                    coinAcceptor.setAmount(coinAcceptor.getAmount() - products.get(i).getPrice());
-                    print("Вы купили " + products.get(i).getName());
+                if (products.get(i).getActionLetter().equals(letter)) {
+                    selectedProduct = products.get(i);
                     break;
                 }
             }
+
         } catch (IllegalArgumentException e) {
-            if ("h".equalsIgnoreCase(action)) {
-                isExit = true;
-            } else {
-                print("Недопустимая буква. Попрбуйте еще раз.");
-                chooseAction(products);
-            }
+            print("Недопустимая буква!");
+            return;
         }
 
+        if (selectedProduct == null) {
+            print("Такого товара нет!");
+            return;
+        }
 
+        if (moneyAcceptor.acceptPayment(selectedProduct.getPrice())) {
+            print("Вы купили " + selectedProduct.getName());
+        } else {
+            print("Покупка отменена.");
+        }
+    }
+
+    private void changeMoneyAcceptor() {
+        print("Выберите новый денежный приёмник:");
+        print("1 - Монетоприёмник");
+        print("2 - Карточный приёмник");
+        print("3 - Приёмник наличных");
+
+        String choice = scanner.nextLine();
+
+        switch (choice) {
+            case "1":
+                moneyAcceptor = new CoinAcceptor(scanner);
+                break;
+            case "2":
+                moneyAcceptor = new CardAcceptor(scanner);
+                break;
+            case "3":
+                moneyAcceptor = new CashAcceptor(scanner);
+                break;
+            default:
+                print("Неверный выбор!");
+                return;
+        }
+
+        print("Денежный приёмник успешно заменён!");
+        print(moneyAcceptor.getInfo());
     }
 
     private void showActions(UniversalArray<Product> products) {
         for (int i = 0; i < products.size(); i++) {
-            print(String.format(" %s - %s", products.get(i).getActionLetter().getValue(), products.get(i).getName()));
+            print(String.format(
+                    "%s - %s",
+                    products.get(i).getActionLetter().getValue(),
+                    products.get(i).getName()
+            ));
         }
-    }
-
-    private String fromConsole() {
-        return new Scanner(System.in).nextLine();
     }
 
     private void showProducts(UniversalArray<Product> products) {
